@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Registration Form</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="box">
+  <h2>Registration Form</h2>
+  <form id="regForm" novalidate>
+    <label>Name <input type="text" id="name"></label>
+    <span class="error" id="nameError"></span>
+    <label>Email <input type="text" id="email"></label>
+    <span class="error" id="emailError"></span>
+    <label>Password <input type="password" id="password"></label>
+    <span class="error" id="passwordError"></span>
+    <label>Confirm Password <input type="password" id="confirm"></label>
+    <span class="error" id="confirmError"></span>
+    <button type="submit">Register</button>
+  </form>
+  <p class="success" id="message"></p>
+</div>
+
+<script>
+document.getElementById("regForm").addEventListener("submit", function (e) {
+  e.preventDefault(); // stops the page from reloading
+
+  var valid = true;
+  var fields = ["name", "email", "password", "confirm"];
+
+  // Clear old messages and check empty fields
+  fields.forEach(function (id) {
+    var value = document.getElementById(id).value.trim();
+    var error = document.getElementById(id + "Error");
+    error.textContent = "";
+    if (value === "") {
+      error.textContent = "This field is required.";
+      valid = false;
+    }
+  });
+
+  var email = document.getElementById("email").value.trim();
+  var password = document.getElementById("password").value;
+  var confirm = document.getElementById("confirm").value;
+
+  if (email !== "" && !/^\S+@\S+\.\S+$/.test(email)) {
+    document.getElementById("emailError").textContent = "Enter a valid email.";
+    valid = false;
+  }
+  if (password.trim() !== "" && password.length < 8) {
+    document.getElementById("passwordError").textContent = "Password must be at least 8 characters.";
+    valid = false;
+  }
+  if (confirm.trim() !== "" && password !== confirm) {
+    document.getElementById("confirmError").textContent = "Passwords do not match.";
+    valid = false;
+  }
+
+  document.getElementById("message").textContent = valid ? "Registration successful!" : "";
+});
+</script>
+</body>
+</html>
