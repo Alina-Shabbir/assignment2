@@ -8,18 +8,21 @@
 <body>
 <div class="box">
   <h2>Registration Form</h2>
+  <p class="note">Fields marked <span class="req">*</span> are required.</p>
   <form id="regForm" novalidate>
-    <label>Name <input type="text" id="name"></label>
+    <label>Name <span class="req">*</span> <input type="text" id="name" placeholder="Enter your full name"></label>
     <span class="error" id="nameError"></span>
-    <label>Email <input type="text" id="email"></label>
+    <label>Email <span class="req">*</span> <input type="text" id="email" placeholder="example@gmail.com"></label>
     <span class="error" id="emailError"></span>
-    <label>Password <input type="password" id="password"></label>
+    <label>Password <span class="req">*</span> <input type="password" id="password" placeholder="At least 8 characters"></label>
     <span class="error" id="passwordError"></span>
-    <label>Confirm Password <input type="password" id="confirm"></label>
+    <label>Confirm Password <span class="req">*</span> <input type="password" id="confirm" placeholder="Re-enter your password"></label>
     <span class="error" id="confirmError"></span>
     <button type="submit">Register</button>
   </form>
   <p class="success" id="message"></p>
+  <a class="back" href="index.html">Back to home</a>
+
 </div>
 
 <script>
@@ -34,6 +37,7 @@ document.getElementById("regForm").addEventListener("submit", function (e) {
     var value = document.getElementById(id).value.trim();
     var error = document.getElementById(id + "Error");
     error.textContent = "";
+    document.getElementById(id).classList.remove("invalid");
     if (value === "") {
       error.textContent = "This field is required.";
       valid = false;
@@ -56,6 +60,12 @@ document.getElementById("regForm").addEventListener("submit", function (e) {
     document.getElementById("confirmError").textContent = "Passwords do not match.";
     valid = false;
   }
+
+  fields.forEach(function (id) {
+    if (document.getElementById(id + "Error").textContent !== "") {
+      document.getElementById(id).classList.add("invalid");
+    }
+  });
 
   document.getElementById("message").textContent = valid ? "Registration successful!" : "";
 });

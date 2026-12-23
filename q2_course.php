@@ -1,6 +1,13 @@
 <?php
 $errors = [];
 $submitted = false;
+$name = $email = $course = $gender = "";
+$skills = [];
+
+// shows the message under a field
+function showError($errors, $field) {
+    echo "<span class='error'>" . ($errors[$field] ?? "") . "</span>";
+}
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name   = trim($_POST["name"] ?? "");
@@ -9,11 +16,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $gender = $_POST["gender"] ?? "";
     $skills = $_POST["skills"] ?? [];   // checkboxes come as an array
 
-    if ($name == "") $errors[] = "Name is required.";
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = "A valid email is required.";
-    if ($course == "") $errors[] = "Select a course.";
-    if ($gender == "") $errors[] = "Select a gender.";
-    if (empty($skills)) $errors[] = "Select at least one skill.";
+    if ($name == "") $errors["name"] = "Please enter your name.";
+    if ($email == "") $errors["email"] = "Please enter your email.";
+    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors["email"] = "Please enter a valid email.";
+    if ($course == "") $errors["course"] = "Please select a course.";
+    if ($gender == "") $errors["gender"] = "Please select a gender.";
+    if (empty($skills)) $errors["skills"] = "Please select at least one skill.";
 
     $submitted = empty($errors);
 }
@@ -28,29 +36,45 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 <div class="box">
   <h2>Online Course Registration</h2>
-  <?php foreach ($errors as $error) echo "<span class='error'>$error</span>"; ?>
-  <form method="POST" action="">
-    <label>Student Name <input type="text" name="name"></label>
-    <label>Email <input type="text" name="email"></label>
-    <label>Course
+  <p class="note">Fields marked <span class="req">*</span> are required.</p>
+  <form method="POST" action="" novalidate>
+    <label>Student Name <span class="req">*</span>
+      <input type="text" name="name" placeholder="Enter your full name" value="<?= htmlspecialchars($name) ?>">
+    </label>
+    <?php showError($errors, "name"); ?>
+
+    <label>Email <span class="req">*</span>
+      <input type="text" name="email" placeholder="example@gmail.com" value="<?= htmlspecialchars($email) ?>">
+    </label>
+    <?php showError($errors, "email"); ?>
+
+    <label>Course <span class="req">*</span>
       <select name="course">
-        <option value="">-- Select --</option>
-        <option>Python</option>
-        <option>Web Development</option>
-        <option>AI</option>
+        <option value="">-- Select a course --</option>
+        <?php foreach (["Python", "Web Development", "AI"] as $c): ?>
+        <option <?= $course == $c ? "selected" : "" ?>><?= $c ?></option>
+        <?php endforeach; ?>
       </select>
     </label>
-    <p>Gender:
-      <label class="inline"><input type="radio" name="gender" value="Male"> Male</label>
-      <label class="inline"><input type="radio" name="gender" value="Female"> Female</label>
-    </p>
-    <p>Skills:
-      <label class="inline"><input type="checkbox" name="skills[]" value="HTML"> HTML</label>
-      <label class="inline"><input type="checkbox" name="skills[]" value="CSS"> CSS</label>
-      <label class="inline"><input type="checkbox" name="skills[]" value="JavaScript"> JavaScript</label>
-    </p>
+    <?php showError($errors, "course"); ?>
+
+    <div class="group">Gender <span class="req">*</span><br>
+      <?php foreach (["Male", "Female"] as $g): ?>
+      <label class="inline"><input type="radio" name="gender" value="<?= $g ?>" <?= $gender == $g ? "checked" : "" ?>> <?= $g ?></label>
+      <?php endforeach; ?>
+    </div>
+    <?php showError($errors, "gender"); ?>
+
+    <div class="group">Skills <span class="req">*</span><br>
+      <?php foreach (["HTML", "CSS", "JavaScript"] as $skill): ?>
+      <label class="inline"><input type="checkbox" name="skills[]" value="<?= $skill ?>" <?= in_array($skill, $skills) ? "checked" : "" ?>> <?= $skill ?></label>
+      <?php endforeach; ?>
+    </div>
+    <?php showError($errors, "skills"); ?>
+
     <button type="submit">Register</button>
   </form>
+  <a class="back" href="index.html">Back to home</a>
 </div>
 
 <?php if ($submitted): ?>
